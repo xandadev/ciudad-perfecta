@@ -6,12 +6,28 @@ export function buildDesert(scene, { box, add, solid, rects, half, K, z0 }) {
   const floor = (x1, x2, d, y, c, v = 0, map = true) => { box((x1 + x2) / 2, y, z0 + v, x2 - x1, .2, d, c); if (map) rects.push([x1, z0 + v - d / 2, x2 - x1, d, c]); };
   const block = (x, v, y, w, h, d, c) => { box(x, y, z0 + v, w, h, d, c); solid(x, z0 + v, w, d); rects.push([x - w / 2, z0 + v - d / 2, w, d, c]); };
   const post = (x, v, h, c = '#6b3a20', y = h / 2) => box(x, y, z0 + v, .7, h, .7, c);
-  [['#9cbc58', 30, 40], ['#c3bd62', 40, 50]].forEach(([c, a, b]) => floor(half + a, half + b, 460, -.15, c));
-  floor(half + 50, half + 95, 900, -.1, '#3f9fd0'); floor(half + 95, D0, 460, -.05, '#f0d49a'); floor(D0, D1 + 20, 460, 0, '#e2a356');
-  floor(half - 2, D0 + 4, 14, .3, '#454a66');
-  for (const v of [0, -90, 90]) floor(D0, D1 - 14, v ? 14 : 30, .15, '#cf8f48', v);
-  for (let x = half; x < D0; x += 5) { box(x, .45, z0, 2.4, .05, .35, '#ffe08a'); for (const s of [-7, 7]) post(x, s, 2, '#c2483f', 1.2); }
-  for (const s of [-7, 7]) box(half + 72, 2.2, z0 + s, 80, .4, .5, '#c2483f');
+  [['#9cbc58', 30, 40], ['#c3bd62', 40, 50]].forEach(([c, a, b]) => floor(half + a, half + b, 460, -.17, c));
+  floor(half + 50, half + 95, 900, -.16, '#3f9fd0'); floor(half + 95, D0, 460, -.14, '#f0d49a'); floor(D0, D1 + 20, 460, -.13, '#e2a356');
+  floor(half - 2, D0 + 4, 14, -.11, '#454a66');
+  for (const v of [0, -90, 90]) floor(D0, D1 - 14, v ? 14 : 30, -.105, '#cf8f48', v);
+  for (let x = half; x < D0; x += 5) { box(x, -.01, z0, 2.4, .05, .35, '#ffe08a'); for (const s of [-7, 7]) post(x, s, 2, '#c2483f', 1.2); }
+  for (const s of [-7, 7]) box((half + D0) / 2, 2.3, z0 + s, D0 - half, .4, .9, '#d9584a');
+  const red = new T.MeshLambertMaterial({ color: '#d9584a' }), bar = new T.BoxGeometry();
+  const cable = (x1, y1, x2, y2, v) => {
+    const m = new T.Mesh(bar, red); m.scale.set(Math.hypot(x2 - x1, y2 - y1) * K, .6 * K, .6 * K);
+    m.position.set((x1 + x2) / 2 * K, (y1 + y2) / 2 * K, (z0 + v) * K); m.rotation.z = Math.atan2(y2 - y1, x2 - x1); m.castShadow = true; scene.add(m);
+  };
+  const t1 = half + 52, t2 = half + 93, mid = (t1 + t2) / 2;
+  // Altura del cable principal en cada punto
+  const height = x => x < t1 ? 2.3 + 15.7 * ((x - half) / (t1 - half)) ** 2 : x > t2 ? 2.3 + 15.7 * ((D0 - x) / (D0 - t2)) ** 2 : 6 + 12 * ((x - mid) / (mid - t1)) ** 2;
+  for (const v of [-8, 8]) {
+    const cuts = [];
+    for (let x = half; x < D0; x += 5) cuts.push(x);
+    cuts.push(t1, t2, D0); cuts.sort((a, b) => a - b);
+    cuts.slice(1).forEach((x, i) => { cable(cuts[i], height(cuts[i]), x, height(x), v); box(x, height(x) / 2, z0 + v, .25, height(x), .25, '#b83f36'); });
+    box((half + D0) / 2, .6, z0 + v, D0 - half, .5, .5, '#d9584a');
+  }
+  for (const x of [t1, t2]) { box(x, 18.4, z0, 2.4, 1.6, 18.4, '#d9584a'); box(x, 13.5, z0, 1.4, 1, 16, '#b83f36'); for (const v of [-8, 8]) box(x, 19.6, z0 + v, 2.8, 1, 2.8, '#8e2f2a'); }
   for (const x of [half + 52, half + 93]) for (const s of [-8, 8]) { box(x, 9, z0 + s, 2, 18, 2, '#d9584a'); solid(x, z0 + s, 2, 2); }
   const sign = (text, x, y, v, turn) => {
     const c = document.createElement('canvas'); c.width = 256; c.height = 64; const g = c.getContext('2d');
@@ -58,8 +74,8 @@ export function buildDesert(scene, { box, add, solid, rects, half, K, z0 }) {
   for (let i = 0; i < 5; i++) { const a = i * 1.256, x = D0 + 320 + Math.cos(a) * 22, v = -140 + Math.sin(a) * 22; add('roof', x, 6, z0 + v, 11, 12, 11, ['#f1dfc0', '#e7c79a', '#d9a878'][i % 3]); box(x, 2, z0 + v + 4, 2.4, 4, .4, '#6b3a20'); solid(x, z0 + v, 6, 6); }
   add('glow', D0 + 320, 1.4, z0 - 140, 2, 2.6, 2, '#ff9b2f'); add('glow', D0 + 320, 2.8, z0 - 140, 1, 1.8, 1, '#ffe066'); for (const a of [-2, 2]) box(D0 + 320 + a, .6, z0 - 140, 1, .8, 4, '#5a2c18');
   // Estación y vías
-  house('ESTACIÓN', D0 + 150, 118, 1, 'bajo', '#9b3f34'); box(D0 + 150, .5, z0 + 134, 50, .8, 8, '#8a5a34');
-  for (let x = D0; x < D1; x += 4) box(x, .3, z0 + 146, 1.2, .3, 8, '#5a3a28'); for (const v of [143.5, 148.5]) box((D0 + D1) / 2, .6, z0 + v, D1 - D0, .3, .4, '#55586a');
+  house('ESTACIÓN', D0 + 150, 118, 1, 'bajo', '#9b3f34'); box(D0 + 150, -.03, z0 + 134, 50, .1, 8, '#8a5a34');
+  for (let x = D0; x < D1; x += 4) box(x, 0, z0 + 146, 1.2, .1, 8, '#5a3a28'); for (const v of [143.5, 148.5]) box((D0 + D1) / 2, .1, z0 + v, D1 - D0, .1, .4, '#55586a');
   // Mina al final de la calle
   const mx = D1 + 8; block(mx, 0, 14, 40, 28, 70, '#a34828'); box(mx - 4, 31, z0, 28, 8, 50, '#b9552c');
   box(mx - 20.2, 5, z0, .4, 10, 12, '#1c0f0a'); for (const s of [-7, 7]) post(mx - 21, s, 11); box(mx - 21, 11.4, z0, 1, 1.2, 16, '#6b3a20'); sign('MINA', mx - 22, 14.5, 0, -Math.PI / 2);
@@ -79,7 +95,7 @@ export function buildDesert(scene, { box, add, solid, rects, half, K, z0 }) {
   piece(14, 5, 6, 0, 4, 0, '#22222e'); piece(5, 8, 6.4, -6, 5.5, 0, '#8e1f1c'); piece(2, 4, 2, 4, 8, 0, '#15121f');
   for (let i = 1; i <= 3; i++) piece(13, 5, 6, -i * 15 - 2, 4, 0, ['#a5672f', '#5f7f7a', '#9b3f34'][i - 1]);
   for (let x = -52; x <= 5; x += 5) piece(2.4, 2, 6.6, x, 1.4, 0, '#55586a');
-  train.position.set(D0 * K, 0, (z0 + 146) * K); scene.add(train);
+  train.position.set(D0 * K, -.55, (z0 + 146) * K); scene.add(train);
   let added = false;
   return { D0, D1, update(dt, colliders) {
     if (!added) { colliders.push(hit); added = true; }
