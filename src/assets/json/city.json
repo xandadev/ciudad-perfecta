@@ -1,0 +1,36 @@
+{
+    "spawn": [
+        0,
+        21
+    ],
+    "block": 40,
+    "road": 14,
+    "layout": [
+        "HHHHTHHHH",
+        "HHPHTHHHH",
+        "HHHTTTPHH",
+        "HPTTTTTHH",
+        "TTTTZTTTT",
+        "HHTTTTTPH",
+        "HHPTTTHHH",
+        "HHHHTHPHH",
+        "HHHHTHHHH"
+    ],
+    "names": {
+        "T": "Centro",
+        "H": "Barrio residencial",
+        "P": "Parque",
+        "Z": "Plaza Mayor"
+    },
+    "futureZones": [
+        "Pueblo mágico",
+        "Bosque",
+        "Granja",
+        "Playa",
+        "Polo Norte",
+        "Cementerio",
+        "Japón",
+        "Medieval",
+        "Mundo de caramelo"
+    ]
+}
